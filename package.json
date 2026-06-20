@@ -1,0 +1,10 @@
+{
+  "name": "taiwan-lottery-ai-dashboard",
+  "version": "1.0.0",
+  "description": "Taiwan lottery analytics dashboard with AI-style recommendations, backtesting, and announcement board.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}

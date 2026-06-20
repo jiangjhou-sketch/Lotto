@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>台灣彩券大數據分析預測系統</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon"><i data-lucide="scan-line"></i></div>
+        <div>
+          <div class="brand-title">台灣彩券大數據分析預測系統 <span>V6.0 PREMIUM</span></div>
+          <p>大極限運算、號碼共現建模、冷熱遺漏與蒙地卡羅推薦</p>
+        </div>
+      </div>
+      <div class="server-time"><i data-lucide="clock-3"></i><span id="serverTime">同步中</span></div>
+    </header>
+
+    <main class="workspace" id="captureArea">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Realtime Lottery Intelligence</p>
+          <h1>多彩種智能選號中控台</h1>
+          <p class="subtitle">整合台灣常用電腦型彩券，依自訂歷史期數分析冷熱、遺漏、和值、奇偶與近端權重，輸出指定組數。</p>
+          <div class="quick-links">
+            <a href="#recommendationsCard">推薦組合</a>
+            <a href="#historyCard">歷史開獎</a>
+            <a href="#modelCard">分析依據</a>
+          </div>
+        </div>
+          <div class="hero-metrics">
+          <div><strong id="confidenceValue">--</strong><span>模型信心</span></div>
+          <div><strong id="sampleValue">--</strong><span id="sampleLabel">分析期數</span></div>
+          <div><strong id="costValue">--</strong><span>估算成本</span></div>
+        </div>
+      </section>
+
+      <section class="control-deck" aria-label="分析設定">
+        <label>
+          <span>彩種</span>
+          <select id="gameSelect">
+            <option value="lotto649">大樂透</option>
+            <option value="superlotto638">威力彩</option>
+            <option value="daily539">今彩539</option>
+            <option value="lotto49">49樂合彩</option>
+            <option value="lotto39">39樂合彩</option>
+            <option value="lotto38">38樂合彩</option>
+            <option value="star3">3星彩</option>
+            <option value="star4">4星彩</option>
+          </select>
+        </label>
+        <label>
+          <span>分析策略</span>
+          <select id="strategySelect">
+            <option value="balanced">均衡推理</option>
+            <option value="hot">追蹤熱號</option>
+            <option value="cold">冷號反彈</option>
+          </select>
+        </label>
+        <label>
+          <span>歷史期數 <strong id="periodValue">30</strong></span>
+          <input id="periodSlider" type="range" min="5" max="80" value="30" />
+          <input id="periodInput" class="number-input" type="number" min="5" max="80" value="30" />
+        </label>
+        <label>
+          <span>推薦組數 <strong id="setValue">8</strong></span>
+          <input id="setSlider" type="range" min="3" max="30" value="8" />
+          <input id="setInput" class="number-input" type="number" min="3" max="30" value="8" />
+        </label>
+        <div class="button-strip">
+          <button class="icon-button" id="refreshBtn" title="更新資料"><i data-lucide="refresh-cw"></i></button>
+          <button class="primary-button" id="generateBtn"><i data-lucide="sparkles"></i>強化運算</button>
+          <button class="secondary-button" id="captureBtn"><i data-lucide="camera"></i>截圖下載</button>
+        </div>
+        <div class="game-chips" id="gameChips" aria-label="彩種快捷選擇">
+          <button type="button" data-game="lotto649">大樂透</button>
+          <button type="button" data-game="superlotto638">威力彩</button>
+          <button type="button" data-game="daily539">今彩539</button>
+          <button type="button" data-game="lotto49">49樂合彩</button>
+          <button type="button" data-game="lotto39">39樂合彩</button>
+          <button type="button" data-game="lotto38">38樂合彩</button>
+          <button type="button" data-game="star3">3星彩</button>
+          <button type="button" data-game="star4">4星彩</button>
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="panel latest-panel">
+          <header>
+            <div>
+              <p class="kicker">最新開獎</p>
+              <h2 id="gameTitle">--</h2>
+            </div>
+            <span id="statusPill">等待同步</span>
+          </header>
+          <div class="draw-date" id="drawDate">--</div>
+          <div class="balls large" id="latestBalls"></div>
+          <div class="draw-meta" id="drawMeta"></div>
+          <p class="notice" id="warningText"></p>
+        </article>
+
+        <article class="panel recommendations-panel" id="recommendationsCard">
+          <header>
+            <div>
+              <p class="kicker">AI 推薦</p>
+              <h2>預測號碼組合</h2>
+            </div>
+            <span id="topCount">Top 8</span>
+          </header>
+          <div class="recommendations" id="recommendations"></div>
+        </article>
+
+        <article class="panel">
+          <header>
+            <div>
+              <p class="kicker">統計雷達</p>
+              <h2>冷熱與遺漏</h2>
+            </div>
+          </header>
+          <div class="stats-grid">
+            <section>
+              <h3>高頻熱號</h3>
+              <div class="mini-list" id="hotList"></div>
+            </section>
+            <section>
+              <h3>低頻冷號</h3>
+              <div class="mini-list" id="coldList"></div>
+            </section>
+            <section>
+              <h3>遺漏排行</h3>
+              <div class="mini-list" id="overdueList"></div>
+            </section>
+          </div>
+        </article>
+
+        <article class="panel checker">
+          <header>
+            <div>
+              <p class="kicker">快速工具</p>
+              <h2>對獎與匯出</h2>
+            </div>
+          </header>
+          <textarea id="ticketInput" rows="4" placeholder="輸入你的號碼，例如 06 15 16 24 38"></textarea>
+          <button class="primary-button full" id="checkBtn"><i data-lucide="scan-search"></i>檢查命中</button>
+          <button class="secondary-button full" id="copyBtn"><i data-lucide="copy"></i>複製推薦號碼</button>
+          <div class="match-result" id="matchResult">可依最新一期開獎號碼立即比對。</div>
+        </article>
+      </section>
+
+      <section class="deep-dive">
+        <article class="panel history-panel" id="historyCard">
+          <header>
+            <div>
+              <p class="kicker">History Dataset</p>
+              <h2>歷史開獎資料</h2>
+            </div>
+            <span id="historyCount">--</span>
+          </header>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>期別</th>
+                  <th>開獎號碼</th>
+                  <th>和值</th>
+                  <th>奇偶</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel model-panel" id="modelCard">
+          <header>
+            <div>
+              <p class="kicker">Reasoning Trace</p>
+              <h2>推薦組合數據拆解</h2>
+            </div>
+            <span>可向下捲動查看</span>
+          </header>
+          <div class="model-summary" id="modelSummary"></div>
+          <div class="model-rows" id="modelRows"></div>
+        </article>
+
+        <article class="panel strategy-panel" id="strategyCard">
+          <header>
+            <div>
+              <p class="kicker">AI Backtest</p>
+              <h2>AI策略回測與中獎率公告</h2>
+            </div>
+            <span id="backtestTrials">--</span>
+          </header>
+          <div class="backtest-grid" id="backtestSummary"></div>
+          <div class="backtest-rows" id="backtestRows"></div>
+        </article>
+
+        <article class="panel publish-panel" id="publishCard">
+          <header>
+            <div>
+              <p class="kicker">Publish Board</p>
+              <h2>每期推薦號碼公告</h2>
+            </div>
+          </header>
+          <textarea id="publishNote" rows="3" placeholder="輸入本期公告備註，例如：本期採均衡推理 + 冷熱遺漏交叉策略"></textarea>
+          <button class="primary-button full" id="publishBtn"><i data-lucide="megaphone"></i>公告目前推薦號碼</button>
+          <div class="announcements" id="announcements"></div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
